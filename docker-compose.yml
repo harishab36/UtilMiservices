@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  weather-microservice:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: weather-microservice
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      - WEATHER_API_KEY=${WEATHER_API_KEY}
+      - SERVER_PORT=8080
+      - JAVA_OPTS=-Xmx512m -Xms256m
+
+    restart: unless-stopped
+
+    # Optional: Add logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Optional: Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+    # Optional: Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/weather/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    networks:
+      - weather-network
+
+networks:
+  weather-network:
+    driver: bridge
+
+# Usage:
+# 1. Create .env file and set WEATHER_API_KEY
+# 2. Run: docker-compose up -d
+# 3. Access API at http://localhost:8080/api/weather/
+
